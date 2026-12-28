@@ -850,8 +850,7 @@
         // ============================================
         async function loadThemesForSelect() {
             try {
-                const { data, error } = await supabaseClient.from('themes').select('*').order('name');
-                if (error) throw error;
+                const resp = await fetch('/api/themes'); if (!resp.ok) throw new Error('API themes'); const data = await resp.json();
                 const select = document.getElementById('videoThemeSelect');
                 select.innerHTML = '<option value="">Sélectionnez un thème...</option>';
                 data.forEach(t => {
@@ -883,11 +882,7 @@
         async function loadThemeFilters() {
             try {
                 console.log('Chargement des filtres thématiques...');
-                const { data, error } = await supabaseClient.from('themes').select('*').order('name');
-                if (error) {
-                    console.error('Erreur Supabase themes:', error);
-                    throw error;
-                }
+                const resp = await fetch('/api/themes'); if (!resp.ok) throw new Error('API themes'); const data = await resp.json();
                 console.log('Thèmes chargés:', data);
                 allThemes = data || [];
 
