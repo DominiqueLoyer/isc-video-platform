@@ -778,8 +778,8 @@
         // MOT DE PASSE ADMIN
         const ADMIN_PASSWORD = 'VOTRE_MOT_DE_PASSE_ADMIN';
 
-        const { createClient } = supabase;
-        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = (SUPABASE_URL.startsWith('http') && window.supabase)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
         // ============================================
         // VARIABLES GLOBALES
