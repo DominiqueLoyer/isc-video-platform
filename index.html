@@ -1023,26 +1023,21 @@
         async function loadVideosFromSupabase() {
             updateStatus('loading', 'Chargement...');
             try {
-                const { data, error } = await supabaseClient
-                    .from('videos')
-                    .select('*')
-                    .eq('is_published', true)
-                    .order('created_at', { ascending: false });
-
-                if (error) throw error;
-
+                const resp = await fetch('/api/videos');
+                if (!resp.ok) throw new Error('API videos ' + resp.status);
+                const data = await resp.json();
                 currentVideos = data.map(v => ({
                     id: v.id,
-                    youtubeVideoId: v.youtube_video_id,
+                    youtubeVideoId: v.youtubeVideoId || v.youtube_video_id,
                     title: v.title,
                     uploader: v.uploader || 'ISC Channel',
-                    views: v.views ? v.views.toLocaleString() : 'N/A',
+                    views: v.views ? Number(v.views).toLocaleString() : 'N/A',
                     duration: v.duration || '',
-                    aiSummary: v.ai_summary || 'Aucun résumé disponible.',
+                    aiSummary: v.aiSummary || v.ai_summary || 'Aucun résumé disponible.',
                     keywords: v.keywords || [],
-                    adminDescription: v.admin_annotation || 'Aucune annotation.',
-                    originalDescription: v.original_description || 'Aucune description originale.',
-                    themeId: v.theme_id
+                    adminDescription: v.adminDescription || v.admin_annotation || 'Aucune annotation.',
+                    originalDescription: v.originalDescription || v.original_description || 'Aucune description originale.',
+                    themeId: v.themeId || v.theme_id
                 }));
 
                 updateStatus('connected', `${currentVideos.length} vidéos`);
